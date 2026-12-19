@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCAR-F study guide</title>
+<meta name="claude:search" content="An interactive study guide and progress tracker for the Claude Certified Architect – Foundations (CCAR-F) exam. It covers all five domains and 30 task statements, each with a full lesson (explanation, code or config example, worked exam scenario, key ideas, traps) and a five-question quiz from easy to hard, plus a mixed mock exam. Progress, quiz scores and a four-week plan are tracked with a readiness meter. Styled like a scientific plate in white, ink, carmine and prussian blue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#596070,#9aa1b2);--red:light-dark(#c1121f,#ff6b72);--blue:light-dark(#0b4f8a,#7db6ff);--line:light-dark(#e2e5ea,#272c37);--card:light-dark(#f5f6f8,#161a22);--ok:light-dark(#0b6b3a,#5fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--card);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:28px 0 26px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,6vw,50px);font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--mut);margin:10px 0 16px;max-width:60ch}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);padding:0;margin:0;list-style:none}
+.facts b{color:var(--ink)}
+.note{margin-top:16px;border-left:3px solid var(--red);padding:8px 12px;font-size:14px;background:var(--card)}
+.plate{background:var(--card);border-radius:14px;padding:20px}
+.ready{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ready strong{font-size:clamp(52px,9vw,80px);line-height:1;color:var(--blue);font-weight:700}
+.ready span{color:var(--mut);font-size:14px}
+.dom{margin-top:14px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 10px;align-items:center;margin:10px 0}
+.drow a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.drow em{font-style:normal;color:var(--mut);font-size:13px;text-align:right}
+.track{grid-column:1/-1;height:12px;background:light-dark(#e3e6ec,#2a303c);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:6px;transition:width .4s}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--mut)}
+.stats b{color:var(--ink);font-size:18px}
+#sync{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>Claude Certified Architect – Foundations</h1>
+   <p class="lede">A lesson for every task statement in the CCAR-F blueprint: a plain explanation, a real example, a worked exam scenario, the traps to avoid, and a five-question quiz from easy to hard. Your progress is saved as you go.</p>
+   <ul class="facts">
+    <li><b>60</b> questions</li><li><b>4</b> scenarios from a pool of 6</li><li><b>120</b> min</li><li>Pass <b>720</b>/1000</li><li><b>$125</b></li><li>Closed book</li>
+   </ul>
+   <p class="note"><b>Dec 7, 2026 update:</b> the new guides changed the Architect – Professional, Associate and Developer exams. Architect – Foundations was not changed: its July 2026 blueprint (v1.0, with a November edit to registration wording only) is still the one to study, and it is what this guide follows.</p>
+  </div>
+  <div class="plate" aria-label="Readiness by domain">
+   <div class="ready"><strong id="ready">0%</strong><span>weighted readiness<br>(best quiz score × domain weight)</span></div>
+   <div class="dom" id="dombars"></div>
+   <div class="stats" id="stats"></div>
+   <div id="sync">Loading your progress…</div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(max-width:900px){nav{position:static}}
+nav .scroll{display:flex;gap:4px;padding:8px 0}
+nav a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
+nav a:hover{background:var(--card)}
+</style>
+<nav><div class="wrap scroll" id="nav"></div></nav>
+
+<style>
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+.sub{color:var(--mut);margin:6px 0 18px;max-width:70ch}
+.weak{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.wk{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.wk span{font-size:14px}.wk small{color:var(--mut);display:block}
+.btn{border:0;background:var(--blue);color:light-dark(#fff,#0f1217);padding:10px 16px;border-radius:8px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.sm{padding:6px 12px;min-height:40px;font-size:14px}
+</style>
+<section id="overview"><div class="wrap">
+ <h2>Study next</h2>
+ <p class="sub">Topics with no quiz yet or a best score under 67%, heaviest domains first. Clear these and your readiness climbs fastest.</p>
+ <div class="weak" id="weak"></div>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.wkcard{border-top:4px solid var(--blue);background:var(--card);border-radius:0 0 10px 10px;padding:14px 16px}
+.wkcard h3{font-size:19px;margin-bottom:8px}
+.wkcard label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}
+.wkcard input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.scen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:22px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.sc b{display:block}.sc span{color:var(--mut);font-size:14px}
+</style>
+<section id="plan"><div class="wrap">
+ <h2>Four-week plan</h2>
+ <p class="sub">Domain 1 is over a quarter of the exam, so it comes first. Tick items off as you finish them. Every question is a scenario, so the hands-on tasks matter as much as the reading.</p>
+ <div class="plan" id="planbox"></div>
+ <h3 style="margin-top:28px;font-size:22px">The six exam scenarios</h3>
+ <p class="sub" style="margin-bottom:0">You get four of these at random; questions are framed inside them. The focus notes are my reading of which topics each one leans on.</p>
+ <div class="scen" id="scen"></div>
+</div></section>
+
+<style>
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dhead em{font-style:normal;color:var(--red);font-weight:700;font-size:20px}
+.ts{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.tsh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;align-items:center}
+.tsh h3{font-size:18px;font-weight:600}
+.tsh h3 small{color:var(--blue);font-weight:700;margin-right:6px}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:13px;padding:3px 9px;border-radius:20px;background:var(--card);color:var(--mut);white-space:nowrap}
+.badge.good{background:light-dark(#e3f4ea,#173326);color:var(--ok)}
+.badge.bad{background:light-dark(#fbe6e7,#3a1a1d);color:var(--red)}
+select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;min-height:40px;font-size:16px}
+details{border-top:1px solid var(--line)}
+summary{padding:10px 16px;cursor:pointer;color:var(--blue);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+.body{padding:0 16px 16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:720px){.body,.tsh{grid-template-columns:minmax(0,1fr)}.meta{justify-content:flex-start}}
+.body h4{margin:4px 0 6px;font-size:15px}
+.body ul{margin:0;padding-left:20px}.body li{margin:5px 0;font-size:15.5px}
+.trap{background:light-dark(#fdf1f1,#2a1517);border-radius:10px;padding:12px 14px}
+.trap h4{color:var(--red)}
+.qbar{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<div id="domains"></div>
+
+<style>
+.mock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.mock{grid-template-columns:minmax(0,1fr)}}
+.hist .r{display:grid;grid-template-columns:90px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.hist .t{height:14px;background:var(--card);border-radius:7px;overflow:hidden;position:relative}
+.hist .t i{display:block;height:100%;background:var(--blue)}
+.hist .t::after{content:"";position:absolute;left:80%;top:0;bottom:0;border-left:2px dashed var(--red)}
+.reset{margin-top:26px;font-size:14px;color:var(--mut)}
+.reset button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;color:var(--red)}
+</style>
+<section id="mock"><div class="wrap">
+ <h2>Mixed mock exam</h2>
+ <div class="mock">
+  <div>
+   <p class="sub">Twenty questions drawn across all five domains in the same proportions as the real exam (5 · 4 · 4 · 4 · 3), with answers shuffled each time. Aim for 80% or better on several runs in a row before you book. The real exam has 60 questions in 120 minutes, about two minutes each.</p>
+   <button class="btn" id="startMock">Start a 20-question mock</button>
+  </div>
+  <div class="hist"><h3 style="font-size:19px;margin-bottom:6px">Your mock history</h3><div id="hist"></div></div>
+ </div>
+ <div class="reset"><button id="resetBtn">Reset all progress</button> <span id="resetMsg"></span></div>
+ <p class="reset">Sources: blueprint and format from the CCAR-F exam guide as summarized by aitomationacademy.com, aicertcoach.com and rubricedu.com (Dec 2026). Concepts are paraphrased; the practice questions are original and are not real exam items.</p>
+</div></section>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(10,12,18,.55);z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+#ov.on{display:flex}
+.qbox{background:var(--bg);color:var(--ink);border-radius:14px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.qtop{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;color:var(--mut)}
+.lvl{font-weight:700}.lvl.E{color:var(--ok)}.lvl.M{color:var(--blue)}.lvl.H{color:var(--red)}
+.qbox h3{font-size:19px;font-weight:600;margin:12px 0 14px;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:15.5px;line-height:1.4;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:light-dark(#e8f6ee,#163024)}
+.opt.wrong{border-color:var(--red);background:light-dark(#fcebec,#35181b)}
+.exp{border-left:3px solid var(--blue);padding:8px 12px;background:var(--card);margin-top:10px;font-size:15px}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.big{font-size:56px;font-weight:700;color:var(--blue);line-height:1}
+.miss{font-size:14.5px;border-top:1px solid var(--line);padding:10px 0}
+.miss b{display:block}
+</style>
+<style>
+#lv{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;display:none}
+#lv.on{display:block}
+.lbar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.lbar .wrap{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 18px;max-width:820px}
+.lbar span{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson{max-width:820px;margin:0 auto;padding:24px 18px 60px}
+.lesson .dm{color:var(--red);font-weight:700;font-size:14px}
+.lesson h2{margin:6px 0 14px}
+.lesson h3{font-size:21px;margin:30px 0 10px}
+.lesson p{margin:0 0 14px;font-size:17px}
+.why{background:var(--card);border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 10px 10px 0}
+.why p{margin:0;font-size:16px}
+.code{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border:0;font-size:14px;font-weight:600}
+.code pre{margin:0;padding:14px;font:13.5px/1.5 ui-monospace,Menlo,monospace;background:light-dark(#fbfbfc,#12151c);overflow-x:auto}
+.code .cap{padding:10px 14px;font-size:15px;color:var(--mut);border-top:1px solid var(--line)}
+.case{display:grid;gap:10px}
+.case div{border-radius:10px;padding:12px 14px;font-size:16px}
+.case b{display:block;font-size:13px;margin-bottom:2px}
+.c1{background:var(--card)}.c2{background:light-dark(#fdf1f1,#2a1517)}.c2 b{color:var(--red)}.c3{background:light-dark(#e8f6ee,#163024)}.c3 b{color:var(--ok)}
+.lesson ul{padding-left:22px;margin:0}.lesson li{margin:6px 0;font-size:16px}
+.lend{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+<div id="lv" aria-label="Lesson"></div>
+<div id="ov" role="dialog" aria-modal="true" aria-label="Quiz"><div class="qbox" id="qbox"></div></div>
+
+<script src="l1.js"></script>
+<script src="l2.js"></script>
+<script src="l3.js"></script>
+<script src="l4.js"></script>
+<script src="l5.js"></script>
+<script>
+{
+/* Each question: [level, question, [correct, wrong, wrong, wrong], explanation]. Options are shuffled at display. */
+const D=[
+{id:1,name:"Agentic Architecture & Orchestration",short:"Agentic architecture",w:27,ts:[
+{id:"1.1",t:"Design and implement agentic loops",c:["The loop: send a request → read `stop_reason` → if `tool_use`, run the tool(s) → append the assistant turn plus `tool_result` blocks (matched by `tool_use_id`) → send again.","`end_turn` means the model is finished. `max_tokens` means the output was cut off; never treat it as success. Also know `stop_sequence`, `pause_turn` and `refusal`.","An iteration cap is a safety net inside a `stop_reason` loop, not the way to stop it.","A single response can hold both text and `tool_use` blocks."],x:["Ending the loop when the text says \"done\" or \"task complete\".","Using only a fixed number of iterations.","Checking whether the first content block is text."],q:[
+["E","In an agentic loop, which signal should decide whether to keep looping?",["`stop_reason` equals \"tool_use\"","The reply text contains the word \"done\"","The reply contains no text blocks at all","A fixed count of five iterations has passed"],"`stop_reason` is the structured, reliable control signal. Text is non-deterministic and caps cut off real work."],
+["M","Claude returns a `tool_use` block for `get_order`. What must the next API request contain?",["The full message history, then a user turn with a `tool_result` that references the same `tool_use_id`","Only the tool's output, sent as a brand-new conversation without the history","The tool's output pasted into the system prompt for the next call","A short summary of the order replacing the earlier assistant message"],"The API is stateless: you resend history, and the result must be tied to the call by `tool_use_id`."],
+["H","An agent sometimes stops mid-task. The loop breaks when `response.content[0].type == \"text\"`. What is the root cause and fix?",["Claude often writes text before a tool call in the same reply; loop on `stop_reason` instead","The iteration cap is too low; raise it so the agent has more turns to finish","The prompt allows prose; add \"never output text\" to the system prompt","Temperature is too high; set it to 0 so the agent stops narrating"],"Text like \"Let me check that\" can precede a `tool_use` block, so a content-type check exits early. `stop_reason` is the only dependable signal."]]},
+{id:"1.2",t:"Orchestrate multi-agent coordinator–subagent systems",c:["Hub-and-spoke: the coordinator decomposes the task, delegates, routes all communication, handles errors and aggregates results.","Subagents do not inherit the coordinator's conversation. Each starts with only what it is given.","Iterative refinement: the coordinator checks the synthesis for gaps, re-delegates targeted work, then re-synthesizes.","Routing everything through the coordinator gives observability and consistent error handling."],x:["Decomposition that is too narrow, so whole subtopics are never researched.","Letting subagents talk peer-to-peer, which hides flow and errors.","Blaming a subagent when the coordinator's plan was the problem."],q:[
+["E","In a hub-and-spoke multi-agent system, how do subagents share findings?",["Through the coordinator, which routes all information","By messaging each other directly as peers","Through a global memory they all read automatically","By inheriting each other's conversation history"],"The coordinator is the hub; that is what makes the system observable and its errors manageable."],
+["M","A research system asked about \"AI's impact on creative industries\" returns a report covering only visual art. Logs show every subagent did its job well. Most likely cause?",["The coordinator split the topic too narrowly and never assigned music, writing or film","The web-search subagent's tool returned broken results for other fields","The synthesis subagent's context window was too small for the material","The model temperature was too low to explore other industries"],"If subagents executed correctly, the gap came from the plan. Coverage is the coordinator's responsibility."],
+["H","The final synthesis has noticeable gaps. What is the best architectural fix?",["Have the coordinator check the synthesis against the original question, re-delegate targeted research for gaps, then re-synthesize","Let the synthesis agent message search agents directly to fill holes as it writes","Raise `max_tokens` for the synthesis agent so it can write a longer report","Run the whole pipeline twice in parallel and merge the two reports"],"Iterative refinement under the coordinator keeps control and observability in one place."]]},
+{id:"1.3",t:"Configure subagent invocation and context passing",c:["Subagents are spawned with the `Task` tool (called the Agent tool in newer SDK versions). It must be in the coordinator's `allowedTools`.","Pass everything needed explicitly in the subagent's prompt: prior findings, constraints, sources.","Use structured formats that keep metadata such as source URL and date next to each finding.","Emit several Task calls in one response to run subagents in parallel.","Give subagents goals and quality criteria, not step-by-step procedures."],x:["Assuming a subagent can see the coordinator's earlier context.","Passing a prose summary that drops sources.","Spawning parallel work across several turns instead of one response."],q:[
+["E","A coordinator spawns a subagent. What does the subagent know about the coordinator's conversation?",["Nothing, except what the coordinator puts in its prompt","Everything, because it inherits the full history","Only the coordinator's system prompt","Only the last five messages of the conversation"],"Subagents start with a clean context. Missing context is the most common cause of weak subagent output."],
+["M","Subagent definitions exist, but the coordinator never manages to spawn one. What is most likely missing?",["`Task` in the coordinator's `allowedTools`","A system prompt on each subagent definition","An MCP server registered for the subagents","A `PostToolUse` hook on the coordinator"],"Without the Task tool allowed, the coordinator has no way to invoke subagents."],
+["H","The final report can't say which source supports which claim. The coordinator passed findings to the synthesis subagent as a prose summary. Best fix?",["Pass findings as structured records that keep each claim with its source URL, excerpt and date","Tell the synthesis subagent to add citations wherever it believes they belong","Give the synthesis subagent its own web search so it can re-find sources","Raise the synthesis subagent's context window so it can read every raw page"],"Attribution lost upstream can't be recovered downstream. Keep claim–source pairs intact through every handoff."]]},
+{id:"1.4",t:"Enforce multi-step workflows and handoffs",c:["When a rule must hold every time (e.g. identity verified before a refund), enforce it in code: a prerequisite gate that blocks the call. Prompts have a non-zero failure rate.","Multi-concern requests: split into separate issues, investigate each (in parallel where possible) with shared customer context, answer in one unified reply.","Human handoff: write a structured summary (customer ID, issue, root cause, actions tried, amounts, recommended next step). The human doesn't have the transcript."],x:["Relying on capital letters or \"ALWAYS\" in a prompt for compliance.","Answering only the first concern in a multi-part message.","Dumping the raw transcript on the human agent."],q:[
+["E","Policy: refunds only after identity is verified, with no exceptions. Best way to guarantee it?",["A programmatic gate that blocks `process_refund` until `verify_customer` has returned a verified ID","A system prompt line in capital letters saying refunds need verification","Several few-shot examples showing verification happening before refunds","Asking the model to double-check its own steps before each refund"],"Deterministic rules need deterministic enforcement. Prompts reduce failures; they don't eliminate them."],
+["M","A customer writes about a late delivery and a double charge in one message. What should the agent do?",["Treat them as two issues, investigate both with the shared customer context, then reply once covering both","Answer the delivery question first and wait for the customer to raise the charge again","Ask the customer to open a separate ticket for the billing problem","Escalate to a human because the message has more than one topic"],"Decompose, investigate, then give one coherent resolution."],
+["H","Human agents say escalations force them to reread entire transcripts. Best fix?",["Have the agent produce a structured handoff: customer ID, issue, root cause, actions tried, amounts, recommended next step","Forward the complete transcript with the key lines highlighted in bold","Give human agents read access to the agent's raw tool-call logs","Cap conversations at ten turns so transcripts stay short"],"A structured summary gives the human what they need to act without replaying the conversation."]]},
+{id:"1.5",t:"Apply Agent SDK hooks for interception and normalization",c:["`PostToolUse` hooks transform tool results before the model sees them, e.g. turn Unix timestamps into ISO 8601 or numeric status codes into names.","Pre-tool interception hooks can block a call that breaks policy and redirect it, e.g. refunds over $500 go to human escalation.","Choose hooks when compliance must be guaranteed. Use prompts for judgment and style, where an occasional miss is acceptable."],x:["Relying on the model to normalize inconsistent formats from different tools.","Putting a hard money limit only in the tool description."],q:[
+["E","Three MCP tools return dates as Unix epoch, ISO 8601 and \"MM/DD\". Where is the best place to normalize them?",["A `PostToolUse` hook that rewrites results before the model sees them","A system prompt telling the model to convert dates mentally","A few-shot example showing each date format converted","A note in each tool's description about its date format"],"Hooks give deterministic, consistent data. Leaving it to the model invites mistakes."],
+["M","Refunds above $500 must never be processed automatically. What is the most reliable design?",["An interception hook that blocks `process_refund` when the amount exceeds $500 and routes the case to escalation","A system prompt rule saying refunds over $500 need a human","A line in the `process_refund` tool description stating the limit","A nightly audit that reverses any refund over $500"],"Blocking before execution is guaranteed. Prompts are probabilistic, and audits act after the harm."],
+["H","When is a prompt instruction a better choice than a hook?",["For guidance like tone or wording, where judgment matters and an occasional deviation is acceptable","For legal or financial rules that must be followed on every single call","Whenever adding a hook would add a few milliseconds of latency","Never; every behavior rule should be enforced with a hook"],"Match the mechanism to the stakes: hooks for guarantees, prompts for judgment."]]},
+{id:"1.6",t:"Design task decomposition strategies",c:["Fixed prompt chaining suits predictable, multi-aspect work: e.g. review each file in its own pass, then run a cross-file integration pass.","Adaptive decomposition suits open-ended work: map the structure, find high-impact areas, make a prioritized plan, and adjust as you learn.","Splitting large reviews avoids attention dilution, where later items get shallower treatment."],x:["One giant pass over many files.","A rigid predefined plan for an unknown legacy codebase."],q:[
+["E","Which approach fits a code review of 14 files against a known checklist?",["Fixed prompt chaining: a pass per file, then a cross-file pass","Adaptive decomposition that re-plans after every file","One prompt containing all 14 files at once","Random sampling of three files to save tokens"],"The work is predictable, so a fixed chain is the right tool."],
+["M","A single-pass review of a 14-file PR gives detailed notes on early files but misses obvious bugs in later ones. Best fix?",["Split into per-file passes plus a separate cross-file integration pass","Switch to a model with a larger context window","Add \"be thorough with every file\" to the prompt","Add few-shot examples of thorough reviews"],"This is attention dilution. Smaller focused passes fix it; a bigger window doesn't."],
+["H","Task: \"Add comprehensive tests to a large legacy codebase with no documentation.\" Best decomposition?",["Adaptive: map the structure, find high-impact areas, build a prioritized plan, and revise it as dependencies surface","Fixed: write tests for every file in alphabetical order using one template","One prompt asking for all tests for the whole codebase at once","Spawn a subagent per function immediately, before any exploration"],"Open-ended work with unknowns needs a plan that adapts to what is discovered."]]},
+{id:"1.7",t:"Manage session state, resumption and forking",c:["`--resume <session-name>` continues a named session when its earlier context is still valid.","`fork_session` creates independent branches from a shared baseline, e.g. to compare two approaches.","If earlier tool results are stale (files changed a lot), start fresh with a structured summary instead of resuming.","When resuming after small changes, tell the agent exactly which files changed so it re-checks those."],x:["Resuming a session full of stale file reads.","Running two experiments in one session so they contaminate each other."],q:[
+["E","You want to continue yesterday's named investigation, whose findings are still valid. What do you use?",["`--resume` with the session name","`fork_session` from the session","A brand-new session with no context","The `/compact` command"],"Resume when the earlier context is still accurate."],
+["M","From one shared analysis, you want to explore two different refactoring approaches independently. What fits?",["`fork_session` to create two branches from the same baseline","Run both approaches one after another in the same session","`--resume` the session twice in separate terminals","Start two new sessions with no shared context"],"Forking keeps the shared baseline and isolates the experiments."],
+["H","A teammate refactored dozens of files since your session. Its earlier tool results no longer match the code. Best move?",["Start a new session seeded with a structured summary of the findings that are still valid","Resume the session and trust it to notice the changes itself","Fork the old session so the stale context is isolated","Run `/compact` on the old session and continue"],"Stale tool output in context misleads the agent. A fresh session with a clean summary avoids it."]]}
+]},
+{id:2,name:"Tool Design & MCP Integration",short:"Tools & MCP",w:18,ts:[
+{id:"2.1",t:"Design effective tool interfaces and descriptions",c:["Tool descriptions are the main thing Claude uses to pick a tool.","A good description covers purpose, inputs and formats, example queries, edge cases, and when to use a different tool instead.","Rename or split vague, overlapping tools (e.g. `analyze_document` → `extract_data_points`, `summarize_content`, `verify_claim_against_source`).","Check the system prompt: keyword-driven instructions can override tool descriptions."],x:["Two tools with near-identical descriptions.","Fixing misrouting with a classifier before fixing descriptions."],q:[
+["E","What does Claude rely on most to choose between tools?",["Each tool's description","The order tools appear in the list","The length of each tool's name","How recently each tool was called"],"Descriptions drive selection, so they deserve the most care."],
+["M","An agent calls `get_customer` when it should call `lookup_order`. Both descriptions say \"Retrieves customer information.\" First fix?",["Rewrite both descriptions to state inputs, example queries and when to use each one rather than the other","Add few-shot routing examples to the system prompt","Put a separate routing classifier in front of the agent","Merge both into one tool with a mode parameter"],"Ambiguous descriptions are the root cause. Fix them before adding machinery."],
+["H","Descriptions are now clear, yet the agent still calls `search_kb` for billing questions. The system prompt says \"Always search the knowledge base first whenever an account is mentioned.\" Why?",["That keyword-based instruction overrides the tool descriptions; revise the system prompt","The descriptions are still too short and need more examples","`search_kb` is listed first, so the model favors it","The model needs a higher temperature to consider other tools"],"System prompt rules can conflict with tool descriptions. Audit both together."]]},
+{id:"2.2",t:"Implement structured error responses for MCP tools",c:["Set `isError` and return metadata: `errorCategory` (transient, validation, permission, business), `isRetryable`, and a readable explanation.","A generic \"Operation failed\" stops the agent from recovering sensibly.","Business-rule violations are not retryable; give a customer-friendly explanation.","Handle transient errors locally in subagents; pass up only what can't be resolved, with partial results.","Keep \"access failed\" distinct from \"searched successfully, found nothing\"."],x:["Returning an empty list when the database connection failed.","Retrying a policy violation in a loop."],q:[
+["E","A database query times out. How should the tool's error be categorized?",["Transient and retryable","Validation and not retryable","Business rule and not retryable","Permission and not retryable"],"Timeouts usually clear on retry; saying so lets the agent decide correctly."],
+["M","A tool returns \"Operation failed\" for every error, and the agent keeps retrying refunds that break policy. Fix?",["Return structured errors with a category, `isRetryable: false` for business-rule violations, and an explanation","Add \"never retry more than three times\" to the system prompt","Raise the tool's timeout so fewer calls fail","Hide errors from the model and return a default value"],"Structured errors tell the agent what happened and whether trying again could help."],
+["H","A search tool returns `[]` both when nothing matches and when the database is unreachable. What's the risk and fix?",["The agent may tell users no records exist during an outage; return an `isError` result for failures and keep `[]` for real empty matches","Empty lists use too many tokens; return null in both cases instead","The agent will retry forever; add an iteration cap to the loop","There is no real risk because the agent can infer the difference itself"],"Access failure and valid emptiness mean different things and need different signals."]]},
+{id:"2.3",t:"Distribute tools across agents and configure tool_choice",c:["Too many tools (say 18 instead of 4–5) makes selection worse.","Give each agent only tools for its role; agents with off-role tools tend to misuse them.","Replace generic tools with constrained ones (e.g. `fetch_url` → `load_document` that validates URLs).","`tool_choice`: `auto` (may reply in text), `any` (must call some tool), or `{\"type\":\"tool\",\"name\":…}` (must call that one)."],x:["Giving every agent every tool \"just in case\".","Using `auto` when a tool call is required."],q:[
+["E","Which `tool_choice` forces a tool call but lets Claude pick which tool?",["`any`","`auto`","`none`","Forcing one named tool"],"`any` requires a tool call; `auto` allows plain text."],
+["M","A synthesis subagent has 18 tools and sometimes starts doing web searches itself. Best fix?",["Limit each subagent to the few tools its role needs","Add \"do not search the web\" to its system prompt","Raise the subagent's `max_tokens` limit","Switch it to `tool_choice: auto`"],"Scoped tool access stops misuse and improves selection."],
+["H","An extraction pipeline must always run `extract_metadata` before any enrichment tools. How?",["Force `tool_choice` to `extract_metadata` on the first request, then handle later steps in follow-up turns","Set `tool_choice` to `any` and list `extract_metadata` first","Use `auto` and say \"call extract_metadata first\" in the prompt","Remove all other tools from the agent permanently"],"Forcing a specific tool guarantees the first step; later turns can open choice back up."]]},
+{id:"2.4",t:"Integrate MCP servers into Claude Code",c:["Project scope: `.mcp.json` in the repo, shared with the team through version control.","User scope: `~/.claude.json` for personal or experimental servers.","Keep secrets out of git with env var expansion, e.g. `${GITHUB_TOKEN}`.","Tools from all configured servers are discovered at connection time and available together.","MCP resources can expose catalogs (issue summaries, doc trees, DB schemas) so the agent needs fewer exploratory calls.","Use existing community servers for standard systems (e.g. Jira); build custom ones for team-specific needs."],x:["Committing API tokens in `.mcp.json`.","Putting a team server in user scope."],q:[
+["E","Where should a GitHub MCP server that the whole team uses be configured?",["`.mcp.json` in the project repository","`~/.claude.json` on each developer's machine","The root `CLAUDE.md` file","A `.claude/rules/` file"],"Project scope is version-controlled, so everyone gets it."],
+["M","How do you include an API token in `.mcp.json` without committing it?",["Reference an environment variable like `${GITHUB_TOKEN}`","Base64-encode the token inside the file","Put the token in `CLAUDE.md` instead","Add `.mcp.json` to `.gitignore`"],"Env var expansion keeps the config shareable and the secret private."],
+["H","Your team built an MCP tool for semantic code search, but Claude keeps using Grep. Best fix?",["Expand the MCP tool's description to say what it does, what it returns and when it beats Grep","Disable every built-in tool so only MCP tools remain","Move the server from project scope to user scope","Rename the MCP tool to `grep2` so it looks familiar"],"Claude picks tools by description. Tell it why yours is the better choice."]]},
+{id:"2.5",t:"Select and apply built-in tools effectively",c:["Grep searches file contents (function names, error strings, imports).","Glob matches file paths by pattern (e.g. `**/*.test.tsx`).","Read and Write handle whole files; Edit changes a unique text match.","If Edit fails because the anchor text isn't unique, fall back to Read then Write.","Build understanding step by step: Grep for an entry point, Read it, follow imports. Don't read everything up front."],x:["Using Grep to find files by name.","Reading the whole codebase before forming a hypothesis."],q:[
+["E","Find every file named `*.test.tsx` anywhere in the repo. Which tool?",["Glob","Grep","Read","Edit"],"Glob matches paths; Grep searches contents."],
+["M","Edit fails because the target text appears several times and no larger unique anchor exists. Fallback?",["Read the whole file, then Write the corrected version","Run Edit again in a loop until it succeeds","Use Glob to find a different file to change","Delete the duplicate occurrences first, then Edit"],"Read + Write is the reliable path when Edit can't find a unique match."],
+["H","You must fix a bug in an unfamiliar checkout flow. Best way to explore?",["Grep for the checkout entry point, Read it, then follow its imports step by step","Read every file in the repository before forming any theory","Glob `**/*` and summarize each file in turn","Ask the user to list every relevant file first"],"Incremental exploration keeps context focused on what matters."]]}
+]},
+{id:3,name:"Claude Code Configuration & Workflows",short:"Claude Code",w:20,ts:[
+{id:"3.1",t:"Configure the CLAUDE.md hierarchy",c:["Levels: user (`~/.claude/CLAUDE.md`, personal, not shared), project (`./CLAUDE.md` or `.claude/CLAUDE.md`, shared through git), and directory (a `CLAUDE.md` in a subfolder).","`@import` pulls in other files to keep things modular.","`.claude/rules/` holds topic files as an alternative to one huge CLAUDE.md.","`/memory` shows which memory files are loaded, so you can debug inconsistent behavior."],x:["Putting team standards in the user-level file.","Guessing which instructions loaded instead of checking `/memory`."],q:[
+["E","Which file gives every teammate the same instructions after they clone the repo?",["The project-level `CLAUDE.md`","The user-level `~/.claude/CLAUDE.md`","A personal command in `~/.claude/commands/`","A user-scope entry in `~/.claude.json`"],"Project-level memory travels with the repo."],
+["M","A new teammate isn't getting the conventions the lead wrote. The lead put them in `~/.claude/CLAUDE.md`. Why?",["User-level memory lives only on the lead's machine and isn't shared through git","The file needs an `@import` line before it can load","Conventions must live in `.mcp.json` to be shared","The teammate needs to run `/compact` first"],"Move team standards to the project level."],
+["H","Claude behaves differently across sessions and you can't tell which instructions are active. First step?",["Run `/memory` to see exactly which memory files are loaded","Delete every CLAUDE.md and start again","Copy all instructions into the system prompt","Restart Claude Code with a different model"],"Diagnose first: `/memory` shows what is actually in effect."]]},
+{id:"3.2",t:"Create custom slash commands and skills",c:["Project commands go in `.claude/commands/` (shared); personal ones in `~/.claude/commands/`.","Skills live in `.claude/skills/<name>/SKILL.md` with frontmatter such as `context: fork`, `allowed-tools`, `argument-hint`.","`context: fork` runs the skill in an isolated subagent so verbose output stays out of the main conversation.","`allowed-tools` limits what a skill can do; `argument-hint` prompts for parameters.","Skills load on demand; CLAUDE.md is always loaded, so it suits universal standards."],x:["Putting always-on rules in a skill.","Putting a team command in the personal folder."],q:[
+["E","You want a `/review` command available to the whole team. Where does it go?",["`.claude/commands/` in the repository","`~/.claude/commands/` on your machine","The root `CLAUDE.md`","`.mcp.json` in the repository"],"Project commands are version-controlled and shared."],
+["M","A skill runs a long codebase analysis that floods the main conversation with output. Which frontmatter helps?",["`context: fork`","`argument-hint`","`allowed-tools`","`paths`"],"Forked context isolates the verbose work and returns only results."],
+["H","\"Always use TypeScript strict mode\" applies to all work in the repo. Skill or CLAUDE.md?",["CLAUDE.md, because it is always loaded; skills are for on-demand workflows","A skill, so the rule loads only when someone asks for it","A personal command, so each developer can choose","An MCP resource, so it can be fetched when needed"],"Universal standards belong in always-loaded memory."]]},
+{id:"3.3",t:"Apply path-specific rules",c:["Rule files in `.claude/rules/` take YAML frontmatter like `paths: [\"terraform/**/*\"]`.","They load only when Claude works on matching files, saving context and avoiding irrelevant instructions.","Better than per-directory CLAUDE.md files when a convention spans many folders (e.g. tests spread everywhere)."],x:["Copying a CLAUDE.md into 40 directories.","Stuffing every file-type rule into the root CLAUDE.md."],q:[
+["E","Where do path-specific rules live?",["In `.claude/rules/` files with `paths` frontmatter","In `.mcp.json` under a `paths` key","In `~/.claude.json` under the user scope","In a skill's `allowed-tools` field"],"Path globs in rule files decide when a rule loads."],
+["M","Test files (`*.test.tsx`) are spread across 40 directories and share conventions. Best setup?",["One rule file with `paths: [\"**/*.test.tsx\"]`","A CLAUDE.md copied into each of the 40 directories","All test rules in the root CLAUDE.md","A personal slash command each developer runs"],"One glob-scoped rule covers every matching file wherever it lives."],
+["H","Why use path-scoped rules instead of putting everything in the root CLAUDE.md?",["They load only when relevant, saving context and avoiding instructions that don't apply","They are the only way to share rules through version control","They let Claude ignore the root CLAUDE.md entirely","They run faster because they are compiled ahead of time"],"Relevant-only loading keeps context lean and focused."]]},
+{id:"3.4",t:"Choose plan mode or direct execution",c:["Plan mode: large or multi-file changes, architectural choices, several valid approaches (e.g. a library migration touching 45 files).","Direct execution: clear, well-scoped changes (e.g. a one-file fix with a clear stack trace).","The Explore subagent keeps verbose discovery out of the main context and returns a summary.","A common pattern: plan mode to investigate, direct execution to implement."],x:["Plan mode for a trivial one-line fix.","Diving straight into a 45-file migration."],q:[
+["E","A null-check bug in one file, with a clear stack trace. Which mode?",["Direct execution","Plan mode","A forked session","A batch job"],"Clear scope, low ambiguity: just do it."],
+["M","Migrating a logging library across 45 files, with two possible approaches. Which mode?",["Plan mode","Direct execution","A personal slash command","The `/compact` command"],"Multi-file changes with design choices need a plan first."],
+["H","Discovery output fills the context before you even start implementing. Best fix?",["Use the Explore subagent for discovery so only a summary returns","Skip discovery and start implementing straight away","Increase the session's context limit","Paste the discovery output into CLAUDE.md"],"Isolate verbose exploration; keep the main context for the work."]]},
+{id:"3.5",t:"Use iterative refinement techniques",c:["When prose instructions are read inconsistently, give 2–3 concrete input/output examples.","Test-driven iteration: write tests for expected behavior and edge cases, then share failures.","Interview pattern: in an unfamiliar domain, have Claude ask you questions first to surface issues (cache invalidation, failure modes).","Send interacting issues together in one message; send independent ones one at a time."],x:["Rewording the same vague instruction again and again.","Mixing unrelated fixes into one message."],q:[
+["E","Claude keeps misreading \"normalize the address format\". Best next step?",["Give 2–3 concrete input → output examples","Repeat the instruction in capital letters","Switch to a larger model","Ask Claude to be more careful this time"],"Examples remove ambiguity that wording can't."],
+["M","You're adding caching in a domain you don't know well and fear missing something. Technique?",["The interview pattern: have Claude ask you clarifying questions before implementing","Direct execution, then fix whatever breaks","Batch processing through the Message Batches API","Forking two sessions and keeping the better one"],"Questions surface considerations like invalidation and failure modes early."],
+["H","You have three bugs: two share state and interact, one is unrelated. How should you send them?",["The two interacting bugs together in one message; the unrelated one separately","All three together so Claude sees everything at once","Each of the three in its own message, in any order","Only the unrelated one first, then the other two at once later"],"Group what interacts; isolate what doesn't."]]},
+{id:"3.6",t:"Integrate Claude Code into CI/CD",c:["`-p` (print) runs non-interactively; without it a CI job waits for input.","`--output-format json` with `--json-schema` gives parseable findings for inline PR comments.","CLAUDE.md gives CI runs project context: testing standards, fixtures, review criteria.","Review in a separate session from the one that wrote the code.","On re-runs, include prior findings and ask only for new or still-unfixed issues. Provide existing tests to avoid duplicates."],x:["Letting the generating session review its own work.","Re-posting the same comments on every push."],q:[
+["E","A CI job hangs when it runs Claude Code. Most likely fix?",["Add the `-p` flag for non-interactive mode","Add `--resume` to reuse an earlier session","Raise the CI job's timeout","Run `/compact` before each job"],"Without `-p`, Claude Code waits for interactive input."],
+["M","You need findings in a machine-readable shape to post inline PR comments. What do you use?",["`--output-format json` with `--json-schema`","A CLAUDE.md line asking for JSON output","A regular expression run over the text output","Plan mode with direct export"],"Schema-validated JSON is reliable to parse."],
+["H","Every push re-runs the review and re-posts comments on issues already reported or fixed. Fix?",["Include prior findings and ask for only new or still-unaddressed issues","Run the review only once per pull request","Switch the review to a forked session","Lower temperature so output is identical each time"],"Give the reviewer memory of what was already said."]]}
+]},
+{id:4,name:"Prompt Engineering & Structured Output",short:"Prompting & output",w:20,ts:[
+{id:"4.1",t:"Write prompts with explicit criteria",c:["Vague words like \"be conservative\" or \"only high-confidence\" don't improve precision. Say exactly what to report and what to skip.","Categories with many false positives erode trust in the accurate ones; switch them off while you fix their criteria.","Define each severity level with concrete code examples."],x:["\"Be careful\" or \"be conservative\" as a fix.","Leaning on self-reported confidence thresholds."],q:[
+["E","Which instruction is more precise for a code-comment checker?",["Flag a comment only when what it says contradicts what the code actually does","Check that the comments are accurate","Be conservative and flag only obvious problems","Review comments carefully and use good judgment"],"Explicit, testable criteria beat vague adjectives."],
+["M","Developers ignore a review bot because of noisy style nitpicks, and now real bugs get ignored too. First move?",["Turn off the high-false-positive categories while refining their criteria, and keep the precise ones","Add \"be conservative\" to the review prompt","Only show findings the model rates above 90% confidence","Move the bot to a larger model"],"Restore trust first by removing noise; then fix the noisy categories."],
+["H","Severity ratings vary between runs of the same review. Best fix?",["Define each severity level with explicit criteria and concrete code examples","Ask the model to think harder about severity","Average the severity across three runs","Remove severity and list findings flat"],"Concrete anchors make the scale consistent."]]},
+{id:"4.2",t:"Apply few-shot prompting",c:["Few-shot examples are the strongest tool for consistent formatting when instructions alone give mixed results.","Use 2–4 targeted examples for ambiguous cases, showing why one action beat the alternatives.","Good examples help the model generalize to new cases, not just copy listed ones.","For extraction, show varied document layouts (inline citations vs bibliographies, etc.) to cut hallucination and missed fields.","Show acceptable patterns next to real issues to reduce false positives."],x:["Dozens of near-identical examples.","Examples that show only the answer and never the reasoning."],q:[
+["E","How many targeted examples are typically recommended for ambiguous cases?",["2–4","Exactly 1","20 or more","None; instructions are enough"],"A few well-chosen examples work better than many similar ones."],
+["M","Invoices come in many layouts, and the model returns null for fields that are present. Best fix?",["Add few-shot examples showing extraction from several different layouts","Mark every field as required in the schema","Add \"look harder for fields\" to the prompt","Retry the same request until the field appears"],"Varied examples teach the model where fields can hide."],
+["H","Why include reasoning in examples for ambiguous decisions?",["It helps the model apply the same judgment to new cases instead of matching only the shown ones","It makes the output longer, which raises accuracy","It is required for the API to accept examples","It stops the model from using tools"],"Reasoning transfers; bare answers only pattern-match."]]},
+{id:"4.3",t:"Enforce structured output with tool use and JSON schemas",c:["A tool with a JSON schema plus `tool_use` is the most reliable way to get schema-shaped output; it removes JSON syntax errors.","`tool_choice: any` guarantees a tool call when several schemas could apply; force a named tool to require one.","Schemas stop syntax errors, not meaning errors (totals that don't add up, values in the wrong field).","Make fields nullable or optional when data may be missing, so the model doesn't invent it.","Use enums with `\"other\"` plus a detail field, and `\"unclear\"` for ambiguous cases."],x:["Required fields for data that may not exist.","Believing a valid schema means correct data."],q:[
+["E","What is the most reliable way to get schema-compliant JSON from Claude?",["Define a tool with a JSON schema and have Claude call it","Ask for JSON in the prompt and parse the reply","Use a regular expression on the text output","Put a JSON example in the system prompt"],"Tool use with a schema enforces structure."],
+["M","The model invents a `due_date` when a document has none. The field is a required string. Fix?",["Make the field nullable or optional so the model can return null","Tell the model never to guess dates","Lower the temperature to 0","Add a validation retry on that field"],"Required fields pressure the model to fabricate."],
+["H","Outputs from a strict schema always parse, but line items often don't add up to the total. Why?",["Schemas check structure, not meaning; add validation that compares calculated and stated totals","The schema is too loose and needs more required fields","Tool use doesn't support numeric fields reliably","The model needs `tool_choice: auto` to reason about math"],"Semantic checks have to be added on top of the schema."]]},
+{id:"4.4",t:"Implement validation, retry and feedback loops",c:["On retry, send the original document, the failed output, and the specific validation errors.","Retries fix format and structure errors. They can't fix information missing from the source.","Add a `detected_pattern` field so you can study which findings get dismissed.","Extract `calculated_total` next to `stated_total`; set `conflict_detected` when the source disagrees with itself."],x:["Blind retries with no error feedback.","Retrying endlessly for data that isn't in the document."],q:[
+["E","What makes a retry effective after a validation failure?",["Resending the document, the failed output and the specific validation errors","Sending the same request again unchanged","Raising the temperature for more variety","Switching to a smaller, faster model"],"Specific feedback tells the model what to fix."],
+["M","A required field isn't in the source document. Validation keeps failing and the system has retried five times. Right call?",["Stop retrying; the data is absent, so return null or flag it for human review","Retry with a stronger instruction to find the field","Retry with a larger model","Fill the field with a placeholder value"],"Retries can't create data that isn't there."],
+["H","You want to learn which review findings developers keep dismissing so you can improve prompts. What do you add?",["A `detected_pattern` field on each finding, then analyze the dismissed ones","A confidence score the model reports for itself","A longer explanation for every finding","A second model that re-checks every finding"],"Tagging patterns makes systematic false positives visible."]]},
+{id:"4.5",t:"Design batch processing strategies",c:["Message Batches API: about 50% cheaper, up to a 24-hour window, no latency guarantee.","Good for non-blocking work (overnight reports, weekly audits). Bad for blocking work (pre-merge checks).","No multi-turn tool calling inside one batch request.","Match results with `custom_id`; resubmit only failures, changed as needed (e.g. chunk oversized documents).","Refine the prompt on a sample before running a huge batch.","Plan submission frequency from your deadline: wait time + up to 24h processing must fit."],x:["Using batches for anything a person is waiting on.","Resubmitting the whole batch when a few items failed."],q:[
+["E","Which workload is a good fit for the Message Batches API?",["A nightly compliance audit of yesterday's documents","A pre-merge check that blocks a pull request","A live customer support chat","An agent loop that calls tools over several turns"],"Batches suit work nobody is waiting on."],
+["M","In a 10,000-document batch, 300 failed for exceeding context length. Next step?",["Find them by `custom_id` and resubmit only those, split into chunks","Resubmit the full 10,000-document batch","Move all 10,000 to real-time API calls","Drop the 300 and report on the rest"],"Fix and resend only what failed."],
+["H","Results are due within 30 hours of a document arriving. Batches can take up to 24 hours. How often must you submit?",["At least every 6 hours","Once a day","Every 12 hours","Only when 1,000 documents have queued"],"Worst case is waiting time plus 24h. 6 + 24 = 30 fits; 12 + 24 and 24 + 24 don't."]]},
+{id:"4.6",t:"Design multi-instance and multi-pass review",c:["A model reviewing its own work in the same session keeps its earlier reasoning and is less likely to question it.","An independent instance, without that reasoning, reviews better than self-review instructions.","Split into per-file passes and cross-file integration passes to avoid diluted attention and contradictions.","A verification pass can attach confidence to each finding to route review."],x:["\"Review your own code carefully\" in the same session.","One pass that contradicts itself across files."],q:[
+["E","Why use a separate Claude instance to review generated code?",["It has none of the generating session's reasoning, so it is less biased toward that code","It uses a different, stronger model by default","It always costs less than self-review","It has a larger context window"],"Fresh eyes catch what the author's reasoning glosses over."],
+["M","A single review pass flags an issue in file A and then contradicts it in file B. Fix?",["Use per-file passes plus a separate cross-file integration pass","Lower the temperature for consistency","Ask the model to stay consistent","Review only the largest file"],"Structured passes remove dilution and contradiction."],
+["H","You want humans to review only the findings that most need it. Best approach?",["A verification pass attaches confidence to each finding; route low-confidence ones to people, with thresholds checked on labeled data","Send every finding to a human reviewer","Send findings to humans at random","Discard any finding with low confidence"],"Calibrated confidence focuses human attention where it counts."]]}
+]},
+{id:5,name:"Context Management & Reliability",short:"Context & reliability",w:15,ts:[
+{id:"5.1",t:"Preserve critical information across long interactions",c:["Progressive summarization blurs exact numbers, dates, percentages and what the customer was promised.","\"Lost in the middle\": models attend best to the start and end of long inputs.","Trim tool output to the fields that matter (e.g. 5 of 40 order fields).","Keep a persistent \"case facts\" block (amounts, dates, order IDs, status) outside the summarized history.","Put key findings first and use clear headers; have subagents return structured data with metadata."],x:["Summarizing away exact amounts.","Pasting whole 40-field tool results into context."],q:[
+["E","Where in a long input do models attend most reliably?",["The beginning and the end","The middle","Evenly across all of it","Only the last paragraph"],"Put critical facts at the start or end, or in a dedicated block."],
+["M","After summarizing a long chat, the agent forgets the $247.83 refund and the promised date. Fix?",["Keep a persistent case-facts block with exact values outside the summarized history","Summarize less often","Use a larger context window","Ask the customer to repeat the details"],"Exact values belong in a block that summaries never touch."],
+["H","Each order lookup returns 40 fields and the context fills quickly. Best fix?",["Trim results to the relevant fields before they enter context, e.g. in a `PostToolUse` hook","Run `/compact` after every lookup","Ask the model to ignore fields it doesn't need","Switch to a model with a larger window"],"Don't spend context on data that will never be used."]]},
+{id:"5.2",t:"Design escalation and ambiguity handling",c:["Escalate immediately when the customer asks for a human; don't investigate first.","Escalate when policy is silent or has a gap (e.g. matching a competitor's price when policy only covers your own site).","Escalate when the agent can't make meaningful progress.","If the customer is frustrated but the issue is solvable, acknowledge it and offer the fix; escalate if they ask again.","Sentiment scores and self-reported confidence are poor proxies for complexity.","Several accounts match? Ask for more identifiers; don't guess.","Write escalation criteria into the system prompt with few-shot examples."],x:["\"Let me look into it first\" after a request for a human.","Picking the most likely of several matching customers."],q:[
+["E","A customer says, \"I want to talk to a human.\" What should the agent do?",["Escalate right away","Try to solve the issue first, then offer a human","Ask why they want a human","Explain that the agent can handle most issues"],"An explicit request is honored immediately."],
+["M","A customer asks you to match a competitor's price. Policy covers only price adjustments on your own site. What should the agent do?",["Escalate, because policy doesn't cover this case","Approve it, since it's close to existing policy","Deny it, since the policy doesn't mention it","Offer a discount code as a compromise"],"Policy gaps need a human decision."],
+["H","The team proposes escalating whenever sentiment turns negative or model confidence drops below 0.7. Your view?",["Both are unreliable signals of complexity; use explicit criteria with few-shot examples","Good idea, as long as both thresholds are tuned carefully","Use sentiment only, since confidence is noisy","Use confidence only, since sentiment is noisy"],"Escalation should follow defined triggers, not mood or self-assessment."]]},
+{id:"5.3",t:"Handle error propagation in multi-agent systems",c:["Return structured error context: failure type, what was tried, partial results, possible alternatives.","Distinguish access failures (timeouts) from valid empty results.","Generic statuses like \"search unavailable\" hide what the coordinator needs.","Anti-patterns: hiding errors as empty successes, and killing the whole workflow over one failure.","Subagents retry transient failures themselves; only unresolvable ones go up.","Synthesis should mark coverage gaps caused by unavailable sources."],x:["Returning success with empty results after a timeout.","Aborting everything because one source failed."],q:[
+["E","Which of these is an anti-pattern?",["A subagent times out and returns empty results marked as success","A subagent retries a transient timeout once on its own","A subagent reports what it tried and what partly worked","The coordinator notes a coverage gap in the report"],"Hidden failures look like real answers and mislead everything downstream."],
+["M","One of five research subagents fails, and the coordinator aborts the whole job. Better behavior?",["Continue with the other results and mark the gap in coverage","Retry the whole job from the start","Ask the user whether to continue","Replace the failed results with the model's own knowledge"],"Degrade gracefully and be transparent about gaps."],
+["H","What should a subagent's error report to the coordinator include?",["Failure type, the query attempted, any partial results and possible alternatives","Only a status code","A full stack trace and nothing else","A note saying \"search unavailable\""],"Rich context lets the coordinator make a smart recovery decision."]]},
+{id:"5.4",t:"Manage context in large codebase exploration",c:["Long sessions degrade: answers become inconsistent and refer to \"typical patterns\" instead of the actual classes found earlier.","Write key findings to scratchpad files that survive across context boundaries.","Delegate specific investigations to subagents; keep the main agent on coordination.","For crash recovery, each agent saves state to a known location (a manifest) that the coordinator reloads on resume.","Summarize one phase before starting the next; use `/compact` in long sessions."],x:["Running one giant session for hours.","Restarting from scratch after a crash."],q:[
+["E","Which command reduces context use in a long Claude Code session?",["`/compact`","`/memory`","`--resume`","`-p`"],"`/compact` condenses the conversation."],
+["M","After hours of exploring, Claude mentions \"typical patterns\" instead of the specific classes it found earlier. What does this signal and what helps?",["Context degradation; save findings to a scratchpad file and delegate deeper digging to subagents","A model bug; switch to a different model","Too few tools; add more MCP servers","Low temperature; raise it for more detail"],"Persist what you learn outside the context and keep the main thread lean."],
+["H","A multi-agent exploration crashed halfway, and restarting from scratch would waste hours. What design avoids this?",["Each agent saves state to a manifest in a known place, and the coordinator reloads it on resume","Run the whole exploration in a single agent","Lower the number of parallel subagents","Ask the model to remember where it stopped"],"Structured state persistence makes crashes recoverable."]]},
+{id:"5.5",t:"Design human review and confidence calibration",c:["Overall accuracy (say 97%) can hide poor results on specific document types or fields.","Use stratified random sampling to measure error rates in high-confidence output and find new error patterns.","Calibrate field-level confidence against a labeled validation set before using it to route work.","Check accuracy by document type and field before automating anything.","Send low-confidence, ambiguous or contradictory items to people."],x:["Automating everything because the overall number looks great.","Trusting raw model confidence without calibration."],q:[
+["E","Extraction is 97% accurate overall. Can you automate all of it?",["Not yet; first check accuracy by document type and field","Yes; 97% is above any reasonable bar","Yes, but only during business hours","No; extraction should never be automated"],"Averages hide weak segments."],
+["M","How do you keep checking the quality of auto-approved, high-confidence extractions?",["Stratified random sampling for human review","Review only the low-confidence items","Trust them, since they are high confidence","Have the same model re-check its own output"],"Sampling catches errors that confidence misses."],
+["H","The model's confidence scores don't match its real accuracy. Fix?",["Calibrate field-level thresholds against a labeled validation set","Ask the model to be more honest about confidence","Use the average confidence across all fields","Ignore confidence and review everything by hand"],"Calibration turns raw scores into a reliable routing signal."]]},
+{id:"5.6",t:"Preserve information provenance and handle uncertainty",c:["Attribution is lost when findings are compressed without claim–source links.","Keep claim–source mappings (URL, document name, excerpt, date) through synthesis.","When credible sources disagree, report both with attribution; don't pick one silently.","Require publication or collection dates so differences in time aren't mistaken for contradictions.","Separate well-established findings from contested ones.","Format by content type: tables for financials, prose for news, lists for technical findings."],x:["Silently choosing one of two conflicting statistics.","Treating 2019 and 2024 figures as a contradiction."],q:[
+["E","Two credible sources give different market sizes. What should the report do?",["Show both figures with their sources and note the conflict","Pick the larger figure","Average the two figures","Leave the figure out"],"Transparency about conflicts is part of the answer."],
+["M","Two statistics look contradictory, but one is from 2019 and one from 2024. How do you stop this being misread?",["Require publication or collection dates in subagent output","Always use the newer figure and drop the older one","Ask the synthesis agent to reconcile them","Average the two numbers"],"Dates explain many apparent contradictions."],
+["H","The final report can't show which source supports each claim. Fix?",["Have subagents return structured claim–source records that are carried through synthesis","Add a bibliography at the end of the report","Ask the writer to add citations from memory","Search again for sources after the report is written"],"Provenance has to be preserved at every step, not rebuilt at the end."]]}
+]}
+];
+const PLAN=[
+ {w:"Week 1 · Agentic architecture (27%)",i:["Study 1.1–1.4 and take their quizzes","Study 1.5–1.7 and take their quizzes","Build a small tool-using loop that stops on stop_reason","Try a coordinator with two subagents in the Agent SDK"]},
+ {w:"Week 2 · Claude Code (20%) and Tools & MCP (18%)",i:["Study 3.1–3.6 and take their quizzes","Set up CLAUDE.md, a .claude/rules file and a custom skill in a real repo","Study 2.1–2.5 and take their quizzes","Add an MCP server through .mcp.json with an env var token"]},
+ {w:"Week 3 · Prompting (20%) and Context (15%)",i:["Study 4.1–4.6 and take their quizzes","Build a schema-based extraction with tool_use and a retry loop","Study 5.1–5.6 and take their quizzes","Run Claude Code in CI with -p and JSON output"]},
+ {w:"Week 4 · Practice and weak spots",i:["Take three mock exams","Retake every topic quiz under 67%","Reread the exam traps for all 30 topics","Score 80%+ on two mocks in a row, then book"]}
+];
+const SCEN=[["Customer support resolution agent","Escalation, hooks and gates, structured tool errors, case facts"],["Code generation with Claude Code","CLAUDE.md, rules, plan mode, iterative refinement"],["Multi-agent research system","Coordinator and subagents, context passing, provenance, error propagation"],["Developer productivity with Claude","Built-in tools, MCP, skills and commands, codebase exploration"],["Claude Code for continuous integration","-p, JSON output, independent review, re-run handling"],["Structured data extraction","Schemas via tool_use, validation and retry, batches, calibration"]];
+
+const KEY='ccarf-progress-v1';
+let S={ts:{},mocks:[],plan:{}};
+try{const v=localStorage.getItem(KEY);if(v){const p=JSON.parse(v);S={ts:p.ts||{},mocks:p.mocks||[],plan:p.plan||{}}}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const T=id=>S.ts[id]||(S.ts[id]={status:'new',best:null,tries:0,at:0});
+const sync=t=>{$('sync').textContent=t};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let docRef=null,writing=false,again=false;
+async function push(){if(!docRef)return;if(writing){again=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)));sync('Progress synced to your account')}catch(e){sync('Saved on this device; account sync failed')}writing=false;if(again){again=false;push()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push();stats()}
+
+function mastery(d){const v=d.ts.map(t=>T(t.id).best||0);return v.reduce((a,b)=>a+b,0)/v.length}
+function stats(){
+ let r=0;D.forEach(d=>r+=d.w*mastery(d)/100);$('ready').textContent=Math.round(r)+'%';
+ $('dombars').innerHTML=D.map(d=>{const m=Math.round(mastery(d));return `<div class="drow"><a href="#d${d.id}">D${d.id} · ${esc(d.short)} <span style="color:var(--mut);font-weight:400">${d.w}%</span></a><em>${m}%</em><div class="track" style="width:${(d.w/27*100).toFixed(1)}%"><div class="fill" style="width:${m}%"></div></div></div>`}).join('');
+ const all=D.flatMap(d=>d.ts),done=all.filter(t=>T(t.id).best!==null).length,conf=all.filter(t=>T(t.id).status==='conf').length,last=S.mocks[S.mocks.length-1];
+ const rd=all.filter(t=>T(t.id).read).length;$('stats').innerHTML=`<div><b>${rd}</b>/30 lessons read</div><div><b>${done}</b>/30 quizzed</div><div><b>${conf}</b>/30 confident</div><div><b>${last?Math.round(last.s/last.n*100)+'%':'—'}</b> last mock</div>`;
+ const weak=D.flatMap(d=>d.ts.map(t=>({d,t,b:T(t.id).best}))).filter(x=>x.b===null||x.b<67).sort((a,b)=>b.d.w-a.d.w||(a.b??-1)-(b.b??-1)).slice(0,6);
+ $('weak').innerHTML=weak.length?weak.map(x=>`<div class="wk"><span><small>D${x.d.id} · ${x.d.w}% · ${x.b===null?'not quizzed':'best '+x.b+'%'}</small>${esc(x.t.id)} ${esc(x.t.t)}</span><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-lesson="${x.t.id}">Lesson</button><button class="btn sm ghost" data-quiz="${x.t.id}">Quiz</button></span></div>`).join(''):'<p>Every topic is at 67% or better. Keep running mocks and push the weakest topics higher.</p>';
+ D.forEach(d=>d.ts.forEach(t=>{const r=$('r'+t.id.replace('.','_'));if(r){r.textContent=T(t.id).read?'Lesson read':'Lesson not read';r.className='badge'+(T(t.id).read?' good':'')}}));
+ D.forEach(d=>d.ts.forEach(t=>{const e=$('b'+t.id.replace('.','_'));if(e){const b=T(t.id).best;e.className='badge'+(b===null?'':b>=67?' good':' bad');e.textContent=b===null?'No quiz yet':'Best '+b+'% · '+T(t.id).tries+' tries'}}));
+ hist();
+}
+function hist(){const m=S.mocks.slice(-8);$('hist').innerHTML=m.length?m.map(x=>{const p=Math.round(x.s/x.n*100);return `<div class="r"><span>${esc(x.d)}</span><div class="t"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join('')+'<p style="font-size:13px;color:var(--mut)">Dashed line is the 80% target.</p>':'<p style="color:var(--mut)">No mocks yet.</p>'}
+
+$('nav').innerHTML=[['overview','Study next'],['plan','Plan'],...D.map(d=>['d'+d.id,'D'+d.id+' '+d.short]),['mock','Mock exam']].map(([h,l])=>`<a href="#${h}">${esc(l)}</a>`).join('');
+$('planbox').innerHTML=PLAN.map((p,i)=>`<div class="wkcard"><h3>${esc(p.w)}</h3>${p.i.map((it,j)=>`<label><input type="checkbox" id="p${i}_${j}" data-plan="${i}_${j}">${esc(it)}</label>`).join('')}</div>`).join('');
+$('scen').innerHTML=SCEN.map(([a,b])=>`<div class="sc"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+const opts=[['new','Not started'],['learn','Learning'],['conf','Confident']];
+$('domains').innerHTML=D.map(d=>`<section id="d${d.id}"><div class="wrap"><div class="dhead"><h2>Domain ${d.id} · ${esc(d.name)}</h2><em>${d.w}% · about ${Math.round(d.w*.6)} questions</em></div>${d.ts.map(t=>{const k=t.id.replace('.','_');return `<div class="ts"><div class="tsh"><h3><small>${t.id}</small>${esc(t.t)}</h3><div class="meta"><span class="badge" id="b${k}"></span><select id="s${k}" data-status="${t.id}" aria-label="Status for ${t.id}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div></div><div class="qbar" style="padding:0 16px 14px"><button class="btn" data-lesson="${t.id}">Open lesson</button><button class="btn ghost" data-quiz="${t.id}">Quiz (5)</button><span class="badge" id="r${k}"></span></div></div>`}).join('')}</div></section>`).join('');
+
+function applyState(){D.forEach(d=>d.ts.forEach(t=>{const s=$('s'+t.id.replace('.','_'));if(s)s.value=T(t.id).status}));document.querySelectorAll('[data-plan]').forEach(c=>c.checked=!!S.plan[c.dataset.plan]);stats()}
+applyState();
+
+document.addEventListener('change',e=>{const s=e.target.dataset.status;if(s){const x=T(s);x.status=e.target.value;x.at=Date.now();save()}const p=e.target.dataset.plan;if(p){S.plan[p]=e.target.checked;save()}});
+
+/* quiz */
+let Q=null;
+const find=id=>{for(const d of D)for(const t of d.ts)if(t.id===id)return{d,t}};
+const ORD={E:0,M:1,H:2};const allQ=t=>t.q.concat((window.L&&L[t.id]&&L[t.id].q)||[]).slice().sort((a,b)=>ORD[a[0]]-ORD[b[0]]);
+const mk=(q,tid)=>{const o=shuffle(q[2].map((x,i)=>({x,ok:i===0})));return{l:q[0],q:q[1],o,e:q[3],tid}};
+function startTopic(id){const {t}=find(id);Q={mode:'topic',tid:id,title:t.id+' '+t.t,list:allQ(t).map(q=>mk(q,id)),i:0,s:0,miss:[],ans:false};$('ov').classList.add('on');draw()}
+function startMock(){const n=[5,4,4,4,3];let list=[];D.forEach((d,k)=>{list=list.concat(shuffle(d.ts.flatMap(t=>allQ(t).map(q=>mk(q,t.id)))).slice(0,n[k]))});Q={mode:'mock',title:'Mixed mock exam',list:shuffle(list),i:0,s:0,miss:[],ans:false};$('ov').classList.add('on');draw()}
+const LV={E:'Easy',M:'Medium',H:'Hard'};
+function draw(){
+ const b=$('qbox');
+ if(Q.i>=Q.list.length){const p=Math.round(Q.s/Q.list.length*100);
+  b.innerHTML=`<div class="qtop"><span>${esc(Q.title)}</span><button class="btn sm ghost" data-close>Close</button></div><p class="big" style="margin:16px 0 4px">${p}%</p><p>${Q.s} of ${Q.list.length} correct. ${p>=80?'Strong result.':p>=67?'Close. Review the misses below.':'Reread the key ideas and traps, then try again.'}</p>${Q.miss.map(m=>`<div class="miss"><b>${esc(m.tid)} · ${fmt(m.q)}</b>Answer: ${fmt(m.a)}<br><span style="color:var(--mut)">${fmt(m.e)}</span></div>`).join('')}<div class="qfoot"><button class="btn" data-retry>Try again</button><button class="btn ghost" data-close>Done</button></div>`;
+  b.querySelector('[data-close]').focus();return}
+ const q=Q.list[Q.i];
+ b.innerHTML=`<div class="qtop"><span>${esc(Q.title)} · ${Q.i+1}/${Q.list.length}</span><span class="lvl ${q.l}">${LV[q.l]}</span></div><h3>${fmt(q.q)}</h3>${q.o.map((o,i)=>`<button class="opt" data-opt="${i}">${fmt(o.x)}</button>`).join('')}<div id="expl"></div><div class="qfoot"><button class="btn ghost sm" data-close>Quit</button><button class="btn" id="next" hidden>${Q.i+1<Q.list.length?'Next question':'See results'}</button></div>`;
+ Q.ans=false;b.scrollTop=0;
+}
+function answer(i){if(Q.ans)return;Q.ans=true;const q=Q.list[Q.i],ok=q.o[i].ok;
+ document.querySelectorAll('.opt').forEach((el,k)=>{el.disabled=true;if(q.o[k].ok)el.classList.add('right');else if(k===i)el.classList.add('wrong')});
+ if(ok)Q.s++;else Q.miss.push({tid:q.tid,q:q.q,a:q.o.find(o=>o.ok).x,e:q.e});
+ $('expl').innerHTML=`<div class="exp"><b>${ok?'Correct.':'Not quite.'}</b> ${fmt(q.e)}</div>`;const n=$('next');n.hidden=false;n.focus()}
+function finish(){const p=Math.round(Q.s/Q.list.length*100);
+ if(Q.mode==='topic'){const x=T(Q.tid);x.tries++;x.best=Math.max(x.best??0,p);if(x.status==='new'){x.status='learn';const s=$('s'+Q.tid.replace('.','_'));if(s)s.value='learn'}x.at=Date.now()}
+ else{const d=new Date();S.mocks.push({d:d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),s:Q.s,n:Q.list.length,t:d.getTime()})}
+ save()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.lesson)return goLesson(t.dataset.lesson);
+ if(t.dataset.lclose!==undefined)return closeLesson();
+ if(t.dataset.copy!==undefined){const c=$('lcode');try{navigator.clipboard.writeText(c.textContent).then(()=>t.textContent='Copied',()=>t.textContent='Copy failed')}catch(_){t.textContent='Copy failed'}return}
+ if(t.dataset.mark){const x=T(t.dataset.mark);x.status='conf';x.at=Date.now();const s=$('s'+t.dataset.mark.replace('.','_'));if(s)s.value='conf';save();t.textContent='Marked confident';return}
+ if(t.dataset.quiz)return startTopic(t.dataset.quiz);
+ if(t.id==='startMock')return startMock();
+ if(t.dataset.opt!==undefined)return answer(+t.dataset.opt);
+ if(t.id==='next'){Q.i++;if(Q.i>=Q.list.length)finish();return draw()}
+ if(t.dataset.retry!==undefined)return Q.mode==='topic'?startTopic(Q.tid):startMock();
+ if(t.dataset.close!==undefined){$('ov').classList.remove('on');Q=null;return}
+ if(t.id==='resetBtn'){if(t.dataset.arm){S={ts:{},mocks:[],plan:{}};delete t.dataset.arm;t.textContent='Reset all progress';$('resetMsg').textContent='Progress cleared.';applyState();save()}else{t.dataset.arm=1;t.textContent='Tap again to erase everything';$('resetMsg').textContent=''}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(Q){$('ov').classList.remove('on');Q=null}else if($('lv').classList.contains('on'))closeLesson()}});
+
+/* lessons */
+const ALL=D.flatMap(d=>d.ts.map(t=>({d,t})));
+let backTo='';
+function goLesson(id){backTo=location.hash&&!location.hash.startsWith('#lesson-')?location.hash:'#d'+id[0];location.hash='lesson-'+id.replace('.','-')}
+function closeLesson(){$('lv').classList.remove('on');document.body.style.overflow='';const id=($('lv').dataset.id||'1.1');history.replaceState(null,'',backTo||('#d'+id[0]));const el=document.getElementById((backTo||'#d'+id[0]).slice(1));if(el)el.scrollIntoView()}
+function showLesson(id){
+ const i=ALL.findIndex(x=>x.t.id===id);if(i<0)return;const {d,t}=ALL[i],l=(window.L||{})[id];
+ const x=T(id);if(!x.read){x.read=true;if(x.status==='new'){x.status='learn';const s=$('s'+id.replace('.','_'));if(s)s.value='learn'}x.at=Date.now();save()}
+ const prev=ALL[i-1],next=ALL[i+1];
+ const v=$('lv');v.dataset.id=id;
+ v.innerHTML=`<div class="lbar"><div class="wrap"><button class="btn sm ghost" data-lclose>Close</button><span>${esc(id)} · ${i+1} of 30</span><span style="display:flex;gap:6px">${prev?`<button class="btn sm ghost" data-lesson="${prev.t.id}" aria-label="Previous lesson">‹ ${prev.t.id}</button>`:''}${next?`<button class="btn sm ghost" data-lesson="${next.t.id}" aria-label="Next lesson">${next.t.id} ›</button>`:''}</span></div></div>
+ <article class="lesson"><div class="dm">Domain ${d.id} · ${esc(d.name)} · ${d.w}% of the exam</div><h2>${esc(t.id)} ${esc(t.t)}</h2>
+ ${l?`<div class="why"><p><b>Why it matters.</b> ${fmt(l.why)}</p></div>
+ <h3>The concept</h3>${l.body.map(p=>`<p>${fmt(p)}</p>`).join('')}
+ <h3>Example</h3><div class="code"><header><span>${esc(l.ex.t)}</span><button class="btn sm ghost" data-copy>Copy</button></header><pre id="lcode">${esc(l.ex.code.join('\n'))}</pre><div class="cap">${fmt(l.ex.note)}</div></div>
+ <h3>Worked exam scenario</h3><div class="case"><div class="c1"><b>Situation</b>${fmt(l.cs.s)}</div><div class="c2"><b>Tempting but wrong</b>${fmt(l.cs.w)}</div><div class="c3"><b>Best answer and why</b>${fmt(l.cs.r)}</div></div>`:''}
+ <h3>Key ideas to remember</h3><ul>${t.c.map(c=>`<li>${fmt(c)}</li>`).join('')}</ul>
+ <h3>Exam traps</h3><ul>${t.x.map(c=>`<li>${fmt(c)}</li>`).join('')}</ul>
+ <div class="lend"><button class="btn" data-quiz="${t.id}">Take the quiz (${allQ(t).length} questions)</button><button class="btn ghost" data-mark="${t.id}">${x.status==='conf'?'Marked confident':'Mark as confident'}</button>${next?`<button class="btn ghost" data-lesson="${next.t.id}">Next lesson: ${next.t.id}</button>`:''}</div>
+ </article>`;
+ v.classList.add('on');document.body.style.overflow='hidden';v.scrollTop=0;
+}
+function route(){const m=location.hash.match(/^#lesson-(\d)-(\d)$/);if(m)showLesson(m[1]+'.'+m[2]);else if($('lv').classList.contains('on')){$('lv').classList.remove('on');document.body.style.overflow=''}}
+addEventListener('hashchange',route);route();
+
+/* account sync */
+function merge(r){const out={ts:{},mocks:[],plan:Object.assign({},r.plan||{},S.plan)};
+ const ids=new Set([...Object.keys(r.ts||{}),...Object.keys(S.ts)]);
+ ids.forEach(id=>{const a=(r.ts||{})[id],b=S.ts[id];if(!a){out.ts[id]=b;return}if(!b){out.ts[id]=a;return}
+  const n=(a.at||0)>=(b.at||0)?a:b;out.ts[id]={status:n.status,best:Math.max(a.best??-1,b.best??-1)<0?null:Math.max(a.best??0,b.best??0),tries:Math.max(a.tries||0,b.tries||0),read:!!(a.read||b.read),at:Math.max(a.at||0,b.at||0)}});
+ const seen=new Set();out.mocks=[...(r.mocks||[]),...S.mocks].filter(m=>{const k=m.t+'_'+m.s;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.t||0)-(b.t||0));
+ return out}
+(async()=>{
+ try{
+  if(!window.claude?.use){sync('Progress is saved on this device');return}
+  const timer=setTimeout(()=>sync('Saved on this device while account sync connects…'),10000);
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!db||!user){clearTimeout(timer);sync('Progress is saved on this device');return}
+  const id=await user.id();const ref=db.doc('data/users/'+id+'/progress');
+  const snap=await ref.get();clearTimeout(timer);
+  if(snap.metadata&&snap.metadata.fromCache&&!snap.exists){sync('Saved on this device; account sync offline');return}
+  const had=Object.keys(S.ts).length||S.mocks.length||Object.keys(S.plan).length;
+  if(snap.exists){S=merge(snap.data());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyState()}
+  docRef=ref;sync('Progress synced to your account');
+  if(had)push();
+ }catch(e){sync('Progress is saved on this device')}
+})();
+}
+</script>
+</body>
+</html>
