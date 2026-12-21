@@ -1,0 +1,98 @@
+(window.DOMS = window.DOMS || []).push({id:1,name:"Agents and Workflows",short:"Agents",w:17,ts:[
+{id:"1.1",t:"Architecture and Runtime Selection",
+ why:"The first design decision in many scenarios: a fixed workflow or an agent, one agent or orchestrator plus subagents, and where it runs.",
+ body:[
+  "A **workflow** follows steps you define in code: classify, then route, then draft, then check. It is predictable, cheap and easy to test. An **agent** decides its own steps in a loop, choosing tools until the goal is met. It is flexible but less predictable and costlier. Use a workflow when the path is known; use an agent when the path depends on what is discovered.",
+  "Many good systems are **mostly workflow with agentic pockets**: fixed steps, with one step where an agent explores.",
+  "**Orchestrator plus subagents**: a lead agent splits work and delegates to subagents that each run in an **isolated context** with their own tools. This helps with parallel or context-heavy work (research across many sources, large codebases). It adds cost and coordination, so use it when one agent's context would overflow or tasks are independent.",
+  "**Runtime**: **self-hosted** (you run the loop with the API or Agent SDK on your infrastructure, with full control over data, tools and scaling) versus a **managed** agent runtime (provider-hosted sessions, sandboxes and tools, with less to operate). Choose by control and compliance needs versus operational effort."
+ ],
+ ex:{t:"Choosing an architecture",code:[
+  "Invoice intake: extract -> validate -> post to ERP",
+  "  -> WORKFLOW (known steps, needs auditability)",
+  "",
+  "\"Find why checkout latency doubled last week\"",
+  "  -> AGENT (steps depend on findings)",
+  "",
+  "Competitive research across 30 companies",
+  "  -> ORCHESTRATOR + SUBAGENTS (parallel, context-heavy)",
+  "",
+  "Regulated data that must stay in your VPC",
+  "  -> SELF-HOSTED runtime (Agent SDK on your infrastructure)"
+ ],note:"Default to the simplest architecture that meets the need."},
+ cs:{s:"A team builds a fully autonomous agent to process expense reports, which always follow the same five steps. Costs are high and results occasionally skip validation.",w:"Add stronger instructions telling the agent never to skip validation.",r:"Replace it with a workflow: fixed steps in code, with validation as a required step. Known, repeatable paths don't need an agent's autonomy."},
+ c:["Workflow for known paths; agent for open-ended ones.","Hybrid: workflow with agentic steps is common.","Orchestrator plus subagents for parallel or context-heavy work.","Subagents have isolated contexts.","Self-hosted for control; managed for less operations."],
+ x:["Using an agent for a fixed, predictable process.","Adding subagents when one agent suffices.","Choosing managed hosting when data must stay in your environment."],
+ q:[
+  ["E","A process always runs the same four steps in order. What fits best?",["A workflow defined in code","A fully autonomous agent","Orchestrator plus five subagents","A chat interface"],"Known path, so workflow."],
+  ["E","Why are subagents useful for large research tasks?",["Each works in its own isolated context, in parallel","They share one big context","They are cheaper than a single call","They don't need tools"],"Isolation and parallelism."],
+  ["M","When is an agent preferable to a workflow?",["When the next step depends on what earlier steps discover","When every step is known in advance","When cost must be minimal","When the output must be identical every run"],"Agents adapt the path."],
+  ["M","Data must not leave your cloud environment for compliance reasons. Which runtime fits?",["Self-hosted, running the loop on your infrastructure","A managed runtime with default settings","A browser extension","Any runtime"],"Control over data location."],
+  ["H","A support system routes tickets (fixed), then investigates complex ones (open-ended). Best design?",["A workflow that routes, with an agent step only for complex investigations","One agent for everything","Subagents for every ticket","A pure workflow with no agent"],"Use autonomy only where needed."]]},
+{id:"1.2",t:"Agent SDK Construction and Hooks",
+ why:"You'll read and fix Agent SDK definitions, custom loops and hooks, especially hooks that make required behavior deterministic.",
+ body:[
+  "The **Claude Agent SDK** gives you the agent loop Claude Code uses: tools, permissions, subagents, sessions and hooks. You configure an agent with options such as the system prompt, `allowed_tools`, MCP servers, subagent definitions and the permission mode.",
+  "If you build a **custom loop** on the Messages API instead, you own the mechanics: send the request, check `stop_reason`, run requested tools, return `tool_result` blocks matched by `tool_use_id`, and repeat until `end_turn`, with a safety cap.",
+  "**Hooks** run your code at lifecycle points. `PreToolUse` runs before a tool call and can **allow, deny or modify** it, which is how you enforce \"never delete production data\" or \"refunds over $500 need approval\". `PostToolUse` runs after and can inspect, log or reshape results. Others cover session start, user prompt submission and stop.",
+  "Rule: if a requirement must hold **every time**, implement it in a hook or in code, not only in the prompt."
+ ],
+ ex:{t:"Agent options with a blocking hook (Python, illustrative)",code:[
+  "from claude_agent_sdk import ClaudeAgentOptions, HookMatcher",
+  "",
+  "async def block_prod_writes(input_data, tool_use_id, context):",
+  "    cmd = input_data[\"tool_input\"].get(\"command\", \"\")",
+  "    if \"--env=prod\" in cmd and any(w in cmd for w in (\"drop\", \"delete\")):",
+  "        return {\"hookSpecificOutput\": {",
+  "            \"hookEventName\": \"PreToolUse\",",
+  "            \"permissionDecision\": \"deny\",",
+  "            \"permissionDecisionReason\": \"Destructive prod commands need a human.\"}}",
+  "    return {}",
+  "",
+  "options = ClaudeAgentOptions(",
+  "    system_prompt=\"You are an ops assistant.\",",
+  "    allowed_tools=[\"Read\", \"Grep\", \"Bash\"],",
+  "    hooks={\"PreToolUse\": [HookMatcher(matcher=\"Bash\", hooks=[block_prod_writes])]})"
+ ],note:"The deny reason goes back to the model so it can choose another path."},
+ cs:{s:"An agent occasionally runs migrations without a required backup step, despite a system prompt rule.",w:"Restate the rule more forcefully and add examples.",r:"Enforce it deterministically: a PreToolUse hook that denies the migration tool unless a backup has completed in this session, returning a reason the agent can act on."},
+ c:["Agent SDK: tools, permissions, subagents, sessions, hooks.","Custom loop: stop_reason, tool_result by tool_use_id, safety cap.","PreToolUse can allow, deny or modify calls.","PostToolUse inspects, logs or reshapes results.","Must-always rules belong in hooks or code."],
+ x:["Relying on prompts for mandatory steps.","Ending a custom loop on text content instead of stop_reason.","Returning tool results without the matching tool_use_id."],
+ q:[
+  ["E","Which hook can stop a tool call before it runs?",["PreToolUse","PostToolUse","Stop","SessionStart"],"PreToolUse intercepts."],
+  ["E","In a custom loop, which `stop_reason` means Claude wants tools run?",["tool_use","end_turn","max_tokens","stop_sequence"],"tool_use means continue."],
+  ["M","Every tool result must be logged for audit. Where?",["A PostToolUse hook","The system prompt","A PreToolUse hook that denies calls","Few-shot examples"],"Post-execution logging is deterministic."],
+  ["M","What must accompany each tool result you send back in a custom loop?",["The tool_use_id of the call it answers","The model name","A new system prompt","The user's API key"],"Results are matched by id."],
+  ["H","An agent must never email external domains. Best enforcement?",["A PreToolUse hook that denies send_email when the recipient is external","A system prompt rule","Removing all email tools from every agent","A PostToolUse hook that apologizes afterwards"],"Block before the action, deterministically."]]},
+{id:"1.3",t:"Agent Pattern Diagnosis",
+ why:"Expect agent traces with a bug and the question: which pattern is missing?",
+ body:[
+  "Read an agent trace like a debugger. Common missing patterns:",
+  "**Loop termination**: the loop stops on text like \"done\", or runs to the iteration cap, instead of ending on `stop_reason == end_turn`. Symptoms: early exits mid-task, or endless repetition.",
+  "**Subagent isolation and context passing**: a subagent fails because it assumes context it never received (it doesn't inherit the parent's conversation), or the parent's context floods because subagent work wasn't isolated.",
+  "**Memory / state**: the agent re-does work or forgets decisions across sessions because nothing persists them (no notes file, no resumed session, no state store).",
+  "**Error handling**: a tool failure is swallowed as an empty result, or one failure aborts the whole run.",
+  "**Guardrails**: a required step is skipped because it lives only in the prompt.",
+  "Name the pattern first, then pick the fix that implements it."
+ ],
+ ex:{t:"Reading a trace",code:[
+  "turn 1  assistant: \"Let me check the logs.\"  [tool_use: read_logs]",
+  "        harness: response has text -> loop ends      <-- BUG",
+  "=> Missing: loop termination on stop_reason",
+  "",
+  "turn 3  subagent prompt: \"Fix the bug we discussed.\"",
+  "        subagent: \"Which bug?\"                       <-- BUG",
+  "=> Missing: explicit context passing to isolated subagent",
+  "",
+  "day 2   agent re-investigates the same 40 files      <-- BUG",
+  "=> Missing: persisted state (findings file / resumed session)"
+ ],note:"Symptom, then missing pattern, then fix."},
+ cs:{s:"A trace shows a search subagent timing out and returning `[]` with status ok; the final report omits that entire market.",w:"Increase the timeout.",r:"The missing pattern is error propagation: failures must be reported as structured errors (type, attempted query, partial results), not empty successes, so the orchestrator can retry or flag the gap."},
+ c:["Loop termination: end on stop_reason, with a cap only as a safety net.","Subagents need explicit context; isolation protects the parent.","Persist state across sessions.","Propagate errors with context; don't swallow or over-abort.","Mandatory steps need guardrails in code."],
+ x:["Fixing symptoms (timeouts, caps) instead of the missing pattern.","Assuming subagents see the parent conversation.","Treating empty results as success after a failure."],
+ q:[
+  ["E","An agent stops right after saying \"Let me check that\". Likely missing pattern?",["Loop termination based on stop_reason","Memory","Least privilege","Prompt caching"],"It exited on text, not stop_reason."],
+  ["E","A subagent asks \"which file?\" about a file the parent discussed. Missing pattern?",["Explicit context passing to the isolated subagent","Error retries","Prompt caching","Batching"],"Subagents start fresh."],
+  ["M","An agent repeats yesterday's investigation from scratch every morning. Missing pattern?",["Persisted state or memory across sessions","Loop termination","Least privilege","Streaming"],"Nothing carried the findings forward."],
+  ["M","An agent hits the iteration cap on most runs while making progress. Better fix?",["Check that the loop ends on end_turn and that the cap is a safety net, not the stop rule","Lower the cap","Remove the cap","Add \"finish faster\" to the prompt"],"Caps shouldn't be the primary stop."],
+  ["H","One of five parallel subagents fails and the orchestrator aborts everything. What's missing?",["Graceful degradation: continue with partial results and annotate the gap","Stronger prompts","More subagents","A bigger model"],"Contain failures; don't over-abort."]]}
+]});
