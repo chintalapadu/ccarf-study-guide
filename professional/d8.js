@@ -1,0 +1,123 @@
+(window.DOMS = window.DOMS || []).push({id:8,name:"Agent Fleet Operations for Software Delivery",short:"Agent fleets",w:10,ts:[
+{id:"8.1",t:"Parallel Agent Orchestration for Engineering Work",
+ why:"Running many coding agents at once needs isolation, decomposition and merge discipline.",
+ body:[
+  "Parallel coding agents speed up delivery only when work is **decomposed into independent units** with clear boundaries: separate modules, separate tickets, or a clearly partitioned migration.",
+  "**Isolate** each agent: its own branch and working directory (for example a **git worktree** per agent) or container, so agents don't overwrite each other's files. Give each agent a precise task spec with acceptance criteria (tests that must pass, files in scope).",
+  "Coordinate **integration**: merge in a defined order, rebase and re-run tests after each merge, and watch for **semantic conflicts** (changes that merge cleanly but break together). Keep shared interfaces stable during the parallel phase.",
+  "Control the fleet: concurrency limits, per-agent budgets (time, tokens), progress tracking, and a human owner who reviews and decides on merges."
+ ],
+ ex:{t:"Running five agents on a migration",code:[
+  "git worktree add ../wt-auth    -b migrate/auth",
+  "git worktree add ../wt-billing -b migrate/billing",
+  "...                                  # one worktree per agent",
+  "",
+  "Task spec (per agent):",
+  "  scope:   services/billing/** only",
+  "  goal:    replace legacy http client with new SDK",
+  "  done:    unit + contract tests pass; no changes outside scope",
+  "  budget:  60 min, stop and report if blocked",
+  "",
+  "Integration: merge auth -> billing -> ...; rebase + full test suite",
+  "after each merge; human owner approves each PR"
+ ],note:"Independent units, isolated workspaces, clear acceptance criteria, ordered merges."},
+ cs:{s:"Four agents work in the same checkout on overlapping files. Their changes overwrite each other, and the final build fails in confusing ways.",w:"Tell the agents to coordinate with each other in their prompts.",r:"Isolate them: one branch and worktree (or container) each, partition the work so scopes don't overlap, define acceptance tests per task, and integrate through ordered merges with tests after each."},
+ c:["Decompose into independent units.","Isolate: branch plus worktree or container per agent.","Task specs with scope and acceptance tests.","Ordered merges, rebase and full tests; watch semantic conflicts.","Concurrency limits, budgets, human merge owner."],
+ x:["Shared working directories.","Overlapping scopes.","Merging everything at once without tests."],
+ q:[
+  ["E","What keeps parallel coding agents from overwriting each other?",["Separate branches and worktrees or containers per agent","A shared checkout","A longer prompt","Faster models"],"Isolation."],
+  ["E","What should each agent's task spec include?",["Scope and acceptance criteria such as tests that must pass","Only the ticket title","The full company handbook","Nothing; agents infer it"],"Clear done-ness."],
+  ["M","Two branches merge cleanly but the combined build fails. What's this?",["A semantic conflict","A merge conflict","A rate limit","A cache miss"],"Clean merge, broken behavior."],
+  ["M","Which work is best suited to parallel agents?",["Independent modules with stable shared interfaces","A tightly coupled refactor of one core class","An undefined exploration task","A production hotfix needing one careful change"],"Independence enables parallelism."],
+  ["H","How should merges from many agents be integrated?",["In a defined order, re-running the full test suite after each merge, with human approval","All at once at the end","Directly to main without review","By the agent that finished first, automatically"],"Controlled integration."]]},
+{id:"8.2",t:"Verification and AI Code Review Operations",
+ why:"Agent-written code must be verified at least as rigorously as human code. Know the layered verification pipeline.",
+ body:[
+  "Verification is **layered**: automated checks first (build, unit and integration tests, type checks, linters, security scans, dependency checks), then **AI review** by an independent instance (not the session that wrote the code), then **human review** with accountability for merge.",
+  "Make tests the contract: agents should run tests locally and add tests for their changes; CI must pass before review. Watch for **test tampering**: agents weakening, skipping or deleting tests to make them pass. Protect test files or flag changes to them for human review.",
+  "Operate AI code review like a product: explicit criteria (bugs, security, contract changes, not style nits), structured findings with file, line and severity, precision tracking (how often findings are accepted), and suppression of repeats on re-runs.",
+  "Scale **human review** with risk-based routing: higher scrutiny for sensitive paths (auth, payments, infrastructure), larger diffs and new dependencies; small low-risk changes can get lighter review. Humans stay accountable."
+ ],
+ ex:{t:"Verification pipeline for agent PRs",code:[
+  "1 CI: build, unit+integration tests, typecheck, lint, SAST, dependency audit",
+  "2 Guard: diff touches tests? -> flag 'test changes' for human review",
+  "3 AI review (independent instance): bugs, security, API contract changes",
+  "     output JSON {file, line, severity, finding}; skip already-reported",
+  "4 Risk routing:",
+  "     auth/**, payments/**, infra/**  -> 2 human reviewers",
+  "     diff > 400 lines or new deps    -> senior reviewer",
+  "     other                           -> 1 reviewer",
+  "5 Metrics: AI finding acceptance rate, escaped defects per 100 PRs"
+ ],note:"Automated checks, independent AI review, risk-based human review, measured."},
+ cs:{s:"An agent's PR passes CI. On inspection, it modified a test's expected value to match its buggy output.",w:"Trust CI; it passed.",r:"Detect and route test changes for human review, protect critical tests, require independent review, and add this pattern to AI review criteria. Passing tests mean little if the agent can edit them freely."},
+ c:["Layers: automated checks, independent AI review, human review.","Tests are the contract; watch for test tampering.","AI review: explicit criteria, structured findings, precision tracking, no repeats.","Risk-based human review routing.","Humans stay accountable for merges."],
+ x:["Same-session self-review.","Unprotected test files.","Equal scrutiny for every change regardless of risk."],
+ q:[
+  ["E","Why use an independent instance for AI code review?",["It doesn't share the generating session's reasoning and blind spots","It's cheaper","It runs faster","It has more tools"],"Fresh eyes."],
+  ["E","What is test tampering?",["An agent weakening or editing tests to make failing code pass","Running tests twice","Adding new tests","Parallel test execution"],"Gaming the contract."],
+  ["M","How should human review effort be allocated across many agent PRs?",["By risk: sensitive paths, large diffs and new dependencies get more scrutiny","Equally for all","Randomly","Only for failed CI"],"Risk-based routing."],
+  ["M","Which metric tracks AI reviewer usefulness?",["Acceptance rate of its findings","Number of comments","Tokens used","Review latency only"],"Precision matters."],
+  ["H","Developers complain the AI reviewer repeats the same findings on each push. Fix?",["Pass prior findings and report only new or unresolved issues","Turn off the reviewer","Run it less often","Increase temperature"],"De-duplicate across runs."]]},
+{id:"8.3",t:"Unattended and Event-Driven Agent Operations",
+ why:"Agents triggered by events (CI failures, alerts, tickets, schedules) run without anyone watching. Safety comes from scope, limits and escalation.",
+ body:[
+  "**Event-driven agents** start from triggers: a failing build, a new issue, an alert, a schedule. They run **headless** (for example Claude Code with `-p` in CI or GitHub Actions, or the Agent SDK in a worker).",
+  "Because nobody watches, constrain them tightly: **narrow scope** per trigger (fix lint failures, triage issues, draft a patch), **least-privilege permissions** (no direct push to main, no production access), **budgets** (max time, tokens, turns), and **sandboxed environments**.",
+  "Outputs should be **proposals**, not final actions: a PR, a comment, a ticket update, a draft. Humans approve consequential changes. Define **escalation**: when blocked or uncertain, the agent stops and reports with context.",
+  "Operate them: **idempotency** (the same event shouldn't create duplicate PRs), **rate limits** on triggers to prevent storms, **kill switches**, monitoring of success rate and cost per run, and audit logs."
+ ],
+ ex:{t:"CI-failure agent (GitHub Actions, illustrative)",code:[
+  "on: workflow_run (CI failed on main)",
+  "concurrency: fix-ci-${{ github.sha }}       # one run per commit",
+  "steps:",
+  "  - run: |",
+  "      claude -p \"CI failed. Diagnose using the logs in ci.log.",
+  "        If the fix is confined to tests or lint, open a PR.",
+  "        Otherwise comment with diagnosis and stop.\" \\",
+  "        --max-turns 25 --output-format json",
+  "permissions: contents: write (branches only), pull-requests: write",
+  "branch protection: main requires human approval",
+  "kill switch: repo variable AGENT_FIX_CI=off"
+ ],note:"Narrow scope, budgets, proposals not merges, dedup, kill switch."},
+ cs:{s:"A scheduled agent that fixes flaky tests ran every 5 minutes after a broken deploy, opening 140 near-identical PRs overnight.",w:"Have engineers close the extra PRs in the morning.",r:"Add idempotency and deduplication (one run and PR per failure signature), concurrency limits and trigger rate limits, a kill switch, and alerting on unusual run counts."},
+ c:["Triggers: CI failures, issues, alerts, schedules; headless runs.","Narrow scope, least privilege, budgets, sandboxes.","Proposals (PRs, comments), not unreviewed final actions.","Escalate when blocked or uncertain.","Idempotency, trigger rate limits, kill switches, monitoring, audit."],
+ x:["Unattended agents with production or main-branch write access.","No deduplication of triggers.","No way to stop a misbehaving agent quickly."],
+ q:[
+  ["E","What should an unattended agent's typical output be?",["A proposal such as a PR or comment for human approval","A direct merge to main","A production deploy","Nothing"],"Humans approve."],
+  ["E","Which flag supports running Claude Code from a CI job?",["-p (print or headless mode)","--continue","--plan only","--interactive"],"Headless."],
+  ["M","How do you stop duplicate runs for the same event?",["Idempotency keys or concurrency groups per event signature","Longer prompts","Bigger models","Manual cleanup"],"Dedup triggers."],
+  ["M","What should an event-driven agent do when its fix would touch sensitive code outside its scope?",["Stop and escalate with its diagnosis","Proceed anyway","Disable branch protection","Retry until it works"],"Escalation path."],
+  ["H","Which combination makes an unattended fleet safely operable?",["Narrow scope, least privilege, budgets, kill switch, monitoring and audit logs","A clever system prompt only","Admin tokens for speed","Running only at night"],"Defense in depth for automation."]]},
+{id:"8.4",t:"Organization-Wide Coding Agent Configuration",
+ why:"At org scale, coding agents need consistent, centrally managed configuration: policies, settings, shared extensions and rollout.",
+ body:[
+  "Use **layered configuration**. **Managed (enterprise) settings** set org-wide policy that individuals can't override: permission deny rules, allowed MCP servers, model choices, telemetry. **Project settings** (`.claude/settings.json`, `CLAUDE.md`, rules, Skills) encode each repo's standards. **User settings** hold personal preferences within those bounds.",
+  "Distribute shared capability through **plugins and marketplaces**: approved commands, Skills, subagents, hooks and MCP server configs, versioned and reviewed. Maintain an **allowlist** of MCP servers and plugins.",
+  "Standardize **guardrails**: org-wide deny rules (secrets, destructive commands), required hooks (formatters, secret scanners), and defaults for permission modes.",
+  "Roll out changes like software: test configuration changes on pilot teams, version them, communicate, monitor usage and incidents, and keep rollback. Track adoption and outcomes (cycle time, defect rates, cost) to guide improvements."
+ ],
+ ex:{t:"Configuration layers",code:[
+  "Managed (org policy, cannot be overridden)",
+  "  deny: Read(**/.env*), Bash(rm -rf:*), Bash(git push --force:*)",
+  "  allowed MCP servers: github, jira, internal-docs",
+  "  telemetry: on (OpenTelemetry export)",
+  "",
+  "Plugin marketplace (versioned, reviewed)",
+  "  acme-standards v3: /review, migration Skill, security subagent,",
+  "  PostToolUse secret-scan hook",
+  "",
+  "Project: CLAUDE.md, .claude/rules/*.md, .claude/settings.json",
+  "User:    personal preferences within the above",
+  "",
+  "Rollout: pilot 2 teams -> monitor 2 weeks -> org-wide; rollback ready"
+ ],note:"Policy centrally, standards per project, preferences per user; ship config like code."},
+ cs:{s:"Each of 60 teams configures Claude Code differently. One team enables an unvetted MCP server that exposes internal source code to a third party.",w:"Send an email reminding teams to be careful with MCP servers.",r:"Use managed settings to enforce an MCP allowlist and org-wide deny rules, distribute approved capabilities via a reviewed plugin marketplace, and monitor configuration and usage across teams."},
+ c:["Managed, project and user layers; managed policy can't be overridden.","Plugins and marketplaces distribute approved extensions.","MCP and plugin allowlists.","Org-wide deny rules and required hooks.","Pilot, version, monitor and roll back configuration changes."],
+ x:["Every team inventing its own guardrails.","Unvetted MCP servers.","Org-wide config changes without a pilot."],
+ q:[
+  ["E","Which settings layer enforces org policy that users can't override?",["Managed (enterprise) settings","User settings","Project CLAUDE.md","Session history"],"Top of the hierarchy."],
+  ["E","How should approved commands, Skills and hooks be shared across the org?",["Through a reviewed, versioned plugin marketplace","Copy-paste between repos","Email attachments","Personal settings"],"Central distribution."],
+  ["M","How do you prevent teams from adding unvetted MCP servers?",["An allowlist enforced in managed settings","A wiki page","A Slack reminder","Nothing can prevent it"],"Enforced policy."],
+  ["M","Where do a repository's specific coding standards belong?",["Project settings, CLAUDE.md and rules files in the repo","Managed org settings","Each user's personal settings","The model's system prompt"],"Per-project standards."],
+  ["H","A new org-wide hook is ready. Best rollout?",["Pilot with a few teams, monitor, then expand with rollback available","Enable for everyone immediately","Let each team decide whether to install it","Announce it without testing"],"Ship config like software."]]}
+]});
